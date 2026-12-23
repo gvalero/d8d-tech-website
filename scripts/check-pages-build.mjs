@@ -102,7 +102,7 @@ if (env.VITE_MEASUREMENT_ENABLED === "true") {
     const asset = readFileSync(new URL(file, assetDir), "utf8");
     for (const key of ["VITE_PRIVACY_OPERATOR", "VITE_PRIVACY_EMAIL"]) {
       const value = env[key]?.trim();
-      if (value) assert.ok(!asset.includes(value), `Disabled JavaScript must not include ${key}`);
+      if (value && !html.includes(value)) assert.ok(!asset.includes(value), `Disabled JavaScript must not include unpublished ${key}`);
     }
   }
 }

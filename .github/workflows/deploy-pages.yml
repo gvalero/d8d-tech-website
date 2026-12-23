@@ -52,7 +52,6 @@ jobs:
           VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
           VITE_BING_SITE_VERIFICATION: ${{ vars.VITE_BING_SITE_VERIFICATION }}
           VITE_TRADE_SIGNUP_URL: ${{ vars.VITE_TRADE_SIGNUP_URL }}
-          TRADE_SIGNUP_PRIVACY_TEXT: ${{ vars.TRADE_SIGNUP_PRIVACY_TEXT }}
         run: pnpm build:pages
 
       - name: Upload Pages artifact

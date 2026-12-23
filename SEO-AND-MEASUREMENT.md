@@ -1,6 +1,6 @@
 # Discoverability and measurement
 
-This is an indexable **pre-launch** page, not a trading business or product catalogue. Search engines and AI search products decide independently whether and when to include it. There is no guaranteed ranking or chatbot citation.
+This is an indexable trade-enquiry page, not a product catalogue or order channel. Search and AI tools get the same homepage and public trade FAQ as readers. Search engines and AI search products decide independently whether and when to include it; there is no guaranteed ranking or chatbot citation.
 
 ## Discoverability
 
@@ -8,6 +8,8 @@ This is an indexable **pre-launch** page, not a trading business or product cata
 - The build pre-renders the actual homepage into `index.html`, so crawlers and visitors without JavaScript see the factual content. The browser hydrates it for navigation and motion.
 - `robots.txt` allows general crawlers (including AI search crawlers) and lists `sitemap.xml`. It blocks `GPTBot`, `ClaudeBot` and `Google-Extended` for model-training control. **Google-Extended also controls Gemini grounding**; blocking it can reduce appearance in Gemini answers, though Google Search indexing is unaffected. Robots rules are voluntary and do not stop non-compliant crawlers.
 - No fabricated organisation, stock, offers, reviews or guarantees are marked up. A `llms.txt` file is not a substitute for crawlable, accurate HTML and is not needed for this one-page site.
+
+For a discovery baseline, record dated Search Console and Bing indexing results and repeat a fixed set of branded and trade-intent AI search questions. Record whether the homepage is cited and whether the answer gets availability and contact options right. Later, if tracking is approved, measure `trade_signup_click`, `trade_signup_request`, and `whatsapp_click` through the existing opt-in layer. Count confirmed signups separately, in aggregate; a WhatsApp click is not proof of a conversation. Never include addresses, tokens, phone numbers, message contents or query strings in events. A future provider needs its own approved purpose, consent integration, and disclosure.
 
 ## Search Console and Bing Webmaster Tools
 
@@ -18,7 +20,7 @@ This is an indexable **pre-launch** page, not a trading business or product cata
 
 ## Optional analytics — disabled until owner completes setup
 
-The default build sends **no requests** to Google Analytics or Clarity and displays no consent banner. Enabling measurement requires all of the following publicly visible GitHub Actions repository variables:
+The default build sends **no requests** to Google Analytics or Clarity and displays no consent banner. Trade-list opt-in is separate and must not turn analytics on. Enabling measurement requires all of the following publicly visible GitHub Actions repository variables:
 
 | Variable | Value |
 | --- | --- |

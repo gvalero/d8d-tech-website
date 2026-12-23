@@ -10,7 +10,7 @@
     "SIGNUP_ENABLED": "false",
     "SITE_ORIGIN": "https://d8dtech.com",
     "EMAIL_FROM": "",
-    "NOTICE_VERSION": "",
+    "NOTICE_VERSION": "2026-12-23",
   },
   "d1_databases": [
     {

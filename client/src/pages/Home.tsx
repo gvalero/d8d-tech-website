@@ -285,7 +285,7 @@ export default function Home() {
           <a className="footer-top-link" href="#top">Back to top <ArrowUpRight size={16} /></a>
         </div>
         <div className="site-footer__bottom">
-          <p>© {new Date().getFullYear()} D8D Tech.</p>
+          <p>© {new Date().getFullYear()} D8D TECH LIMITED. Registered in Ireland, company no. 830283.</p>
           <p>Enquiries welcome. Not currently accepting orders.</p>
           {(signupEndpoint || measurementConfigured) && <a className="trade-privacy" href="/privacy.html">Privacy notice</a>}
         </div>

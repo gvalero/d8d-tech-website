@@ -8,7 +8,7 @@ import { createServer, loadEnv } from "vite";
 const output = new URL("../dist/public/", import.meta.url);
 const env = loadEnv("production", fileURLToPath(new URL("../", import.meta.url)), "VITE_");
 const signup = env.VITE_TRADE_SIGNUP_URL;
-const signupDisclosure = process.env.TRADE_SIGNUP_PRIVACY_TEXT?.trim();
+const signupDisclosure = readFileSync(new URL("../worker/privacy-notice.txt", import.meta.url), "utf8").trim();
 if (signup) {
   assert.equal(signup, "https://api.d8dtech.com", "Public signup must use the approved API origin");
   assert.ok(

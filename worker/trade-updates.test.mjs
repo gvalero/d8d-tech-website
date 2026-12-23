@@ -94,6 +94,34 @@ test("normalizes duplicates and confirms and unsubscribes only on intentional PO
   f.env.SIGNUP_ENABLED = "true";
   assert.equal((await f.signup()).status, 202);
   assert.equal(f.messages.length, 1);
+  f.db
+    .prepare("UPDATE trade_subscribers SET requested_at=requested_at-901")
+    .run();
+  assert.equal((await f.signup()).status, 202);
+  assert.equal(f.messages.length, 2);
+  assert.equal(f.get().state, "pending");
+  assert.equal(f.get().consented_at, null);
+});
+
+test("accepts same-origin form POSTs whose Origin is serialized as null", async t => {
+  const f = fixture(t);
+  await f.signup();
+  const [confirm] = f.messages[0].text.match(/https:\/\/\S+/g);
+  const post = headers =>
+    worker.fetch(
+      new Request(confirm, {
+        method: "POST",
+        headers,
+        body: new URL(confirm).searchParams,
+      }),
+      f.env
+    );
+  assert.equal((await post({ origin: "null" })).status, 403);
+  assert.equal(
+    (await post({ origin: "null", "sec-fetch-site": "same-origin" })).status,
+    200
+  );
+  assert.equal(f.get().state, "confirmed");
 });
 
 test("rejects invalid, foreign, limited and disabled requests without retaining addresses", async t => {

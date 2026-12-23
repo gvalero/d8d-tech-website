@@ -17,7 +17,8 @@ const hash = async value =>
 const pageHeaders = {
   "content-type": "text/html; charset=UTF-8",
   "cache-control": "no-store",
-  "referrer-policy": "no-referrer",
+  // no-referrer would make browsers send `Origin: null` on the confirm/unsubscribe POST.
+  "referrer-policy": "same-origin",
   "x-robots-tag": "noindex, nofollow",
   "x-content-type-options": "nosniff",
   "content-security-policy":
@@ -67,7 +68,10 @@ async function manage(request, url, env, now) {
     );
   }
   if (request.method !== "POST") return new Response(null, { status: 405 });
-  if (request.headers.get("origin") !== url.origin)
+  if (
+    request.headers.get("origin") !== url.origin &&
+    request.headers.get("sec-fetch-site") !== "same-origin"
+  )
     return new Response(null, { status: 403 });
   const body = await readSmall(request);
   const code = new URLSearchParams(body ?? "").get("code") || "";
@@ -150,10 +154,12 @@ async function subscribe(request, url, env, now) {
     const reservation = await env.DB.prepare(
       `INSERT INTO trade_subscribers (email, state, requested_at, notice_version, confirmation_hash, unsubscribe_hash)
        VALUES (?, 'pending', ?, ?, ?, ?)
-       ON CONFLICT(email) DO UPDATE SET requested_at=excluded.requested_at,
+       ON CONFLICT(email) DO UPDATE SET state='pending', consented_at=NULL,
+         requested_at=excluded.requested_at,
          notice_version=excluded.notice_version, confirmation_hash=excluded.confirmation_hash,
          unsubscribe_hash=excluded.unsubscribe_hash
-       WHERE trade_subscribers.state='pending' AND trade_subscribers.requested_at<=?`
+       WHERE trade_subscribers.state IN ('pending', 'unsubscribed')
+         AND trade_subscribers.requested_at<=?`
     )
       .bind(
         email,

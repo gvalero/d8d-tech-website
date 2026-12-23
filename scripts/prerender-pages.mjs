@@ -7,6 +7,16 @@ import { createServer, loadEnv } from "vite";
 
 const output = new URL("../dist/public/", import.meta.url);
 const env = loadEnv("production", fileURLToPath(new URL("../", import.meta.url)), "VITE_");
+const signup = env.VITE_TRADE_SIGNUP_URL;
+const signupDisclosure = process.env.TRADE_SIGNUP_PRIVACY_TEXT?.trim();
+if (signup) {
+  assert.equal(signup, "https://api.d8dtech.com", "Public signup must use the approved API origin");
+  assert.ok(
+    signupDisclosure && env.VITE_PRIVACY_OPERATOR?.trim() &&
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(env.VITE_PRIVACY_EMAIL ?? ""),
+    "Trade signup requires approved notice text, privacy operator and contact email",
+  );
+}
 function writePage(name, content) {
   const file = new URL(name, output);
   const temp = new URL(`${name}.tmp`, output);
@@ -35,7 +45,28 @@ try {
   assert.ok(html.includes(placeholder), "Expected a single empty root for prerendering");
   const rendered = html.replace(placeholder, `<div id="root">${renderToString(createElement(Home))}</div>`);
   writePage("index.html", rendered);
+  assert.equal(rendered.includes('href="#trade-updates"'), Boolean(signup), "Signup SSR and release variables must agree");
 
+  const tradeSection = signup
+    ? `<section aria-labelledby="trade-updates">
+<h2 id="trade-updates">Trade updates</h2>
+${signupDisclosure.split(/\r?\n/).filter(Boolean).map(line => `<p>${escapeHtml(line)}</p>`).join("\n")}
+</section>`
+    : "";
+
+  if (signup && !measurement) {
+    const email = env.VITE_PRIVACY_EMAIL;
+    writePage("privacy.html", `<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, follow"><title>Privacy notice | D8D Tech</title></head>
+<body><main style="max-width:48rem;margin:2rem auto;padding:0 1rem;font:1rem/1.65 system-ui">
+<p><a href="/">Back to D8D Tech</a></p><h1>Privacy notice</h1>
+<p>This website is operated by <strong>${escapeHtml(env.VITE_PRIVACY_OPERATOR)}</strong>. For privacy questions or requests, email <a href="mailto:${encodeURIComponent(email)}">${escapeHtml(email)}</a>.</p>
+<p>This site does not load Google Analytics or Microsoft Clarity.</p>
+${tradeSection}
+<p>You may ask us to provide access to, correct, erase or restrict your personal data, and you may complain to the <a href="https://www.dataprotection.ie/en/individuals/rights-individuals-under-general-data-protection-regulation">Irish Data Protection Commission</a>.</p>
+</main></body></html>`);
+  }
   if (measurement) {
     const operator = escapeHtml(measurement.operator);
     const email = escapeHtml(measurement.email);
@@ -98,7 +129,7 @@ try {
 <style>body{max-width:48rem;margin:2rem auto;padding:0 1rem;color:#18212f;font:1rem/1.65 system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}h1,h2{line-height:1.25}h1{font-size:2rem}h2{margin-top:2rem;font-size:1.35rem}a{color:#0759a5}li{margin:.45rem 0}.notice-box{padding:1rem;border-left:4px solid #285b9e;background:#f3f7fb}</style></head>
 <body><main>
 <p><a href="/">Back to D8D Tech</a></p><h1>Privacy notice</h1>
-<p>This pre-launch website is operated by <strong>${operator}</strong>. For privacy questions or requests, email <a href="mailto:${encodeURIComponent(measurement.email)}">${email}</a>.</p>
+<p>This website is operated by <strong>${operator}</strong>. For privacy questions or requests, email <a href="mailto:${encodeURIComponent(measurement.email)}">${email}</a>.</p>
 <h2>What these optional tools do</h2>
 <p>${purposes}. Each configured tool is optional and has a separate choice. Its code is held until you affirmatively opt in. ${rejection} without losing access to the website. We rely on your consent for this optional measurement. The Irish Data Protection Commission says consent is required for analytics cookies and similar tracking technologies.</p>
 <h2>Your choices and cookies</h2>
@@ -107,6 +138,7 @@ try {
 ${measurement.gaId ? "<p>If you choose Google Analytics, the referring website's origin is temporarily kept in session storage until the page-view is queued; the path, query string and fragment are not stored or sent through the Google Analytics integration.</p>" : ""}
 <p>Withdrawal asks the providers to stop, removes their scripts where possible and attempts to clear measurement cookies accessible to this site. This is best-effort: it cannot recall information already sent, guarantee removal of provider-held data, or clear every cookie controlled by a provider. You can also clear this site's data in your browser. A request to delete data already held by a provider can be sent to us; we will consider it under applicable law and the provider's capabilities.</p>
 ${sections.join("\n")}
+${tradeSection}
 <h2>Recipients, international transfers and rights</h2>
 <p>When you opt in, the selected provider receives the data described above and may process it through its group companies and service providers. Data may be processed outside Ireland or the European Economic Area under the terms and safeguards described in the relevant provider section and links below.</p>
 <p>You may ask us to provide access to, correct, erase or restrict your personal data, and exercise other rights available under the GDPR, including objection or portability where applicable. You may withdraw consent at any time; this does not affect processing that occurred before withdrawal. You may also complain to the <a href="https://www.dataprotection.ie/en/individuals/rights-individuals-under-general-data-protection-regulation">Irish Data Protection Commission</a>.</p>

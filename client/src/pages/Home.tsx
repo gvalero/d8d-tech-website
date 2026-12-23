@@ -1,33 +1,47 @@
 import {
   ArrowDownRight,
   ArrowUpRight,
-  Check,
   Mail,
   Menu,
   MessageCircle,
-  MoveRight,
   Sparkles,
   X,
 } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
 import MeasurementConsent, { measurementConfigured } from "@/components/MeasurementConsent";
+import TradeSignup, { signupEndpoint } from "@/components/TradeSignup";
+
+const orderStatus = "We welcome trade enquiries, but are not currently accepting orders, payments or devices.";
+
+function TradeActions() {
+  return (
+    <div className="hero__actions trade-actions">
+      {signupEndpoint && <a className="button button--primary" href="#trade-updates">
+        Join trade updates <ArrowDownRight size={18} aria-hidden="true" />
+      </a>}
+      <a className={`button ${signupEndpoint ? "button--outline" : "button--primary"}`} href="https://wa.me/353899819896">
+        Chat on WhatsApp <MessageCircle size={18} aria-hidden="true" />
+      </a>
+    </div>
+  );
+}
 
 const approach = [
   {
     number: "01",
     title: "Assess with intention",
-    text: "A clear focus on the essential functions and condition details that matter before a device moves into its next retail or wholesale chapter.",
+    text: "We’re defining which functions and condition details buyers need to assess a device.",
   },
   {
     number: "02",
     title: "Prepare with precision",
-    text: "Data care, honest grading and a considered presentation form the basis of the D8D Tech standard for pre-owned smartphones.",
+    text: "Our planned preparation process covers data handling, grading and packaging.",
   },
   {
     number: "03",
     title: "Trade with clarity",
-    text: "Useful information, direct communication and a premium point of view for partners who value a better pre-owned device experience.",
+    text: "Tell us which models, grades and quantities would be useful to your business.",
   },
 ];
 
@@ -39,7 +53,7 @@ export default function Home() {
   const mobileNavigationRef = useRef<HTMLDetailsElement>(null);
 
   useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const targets = Array.from(document.querySelectorAll<HTMLElement>("[data-reveal]"));
     const observer = new IntersectionObserver(
@@ -85,7 +99,7 @@ export default function Home() {
 
           <nav className="desktop-nav" aria-label="Primary navigation">
             <a href="#approach">Our standard</a>
-            <a href="#audience">Partners</a>
+            <a href="#trade-faq">Trade FAQ</a>
             <a href="#contact">Contact</a>
           </nav>
 
@@ -102,7 +116,7 @@ export default function Home() {
             </summary>
             <nav className="mobile-menu" aria-label="Mobile navigation">
               <a href="#approach" onClick={closeMenu}>Our standard</a>
-              <a href="#audience" onClick={closeMenu}>Partners</a>
+              <a href="#trade-faq" onClick={closeMenu}>Trade FAQ</a>
               <a href="#contact" onClick={closeMenu}>Contact</a>
             </nav>
           </details>
@@ -115,27 +129,20 @@ export default function Home() {
           <div className="hero__light hero__light--one" aria-hidden="true" />
           <div className="hero__light hero__light--two" aria-hidden="true" />
           <div className="hero__inner">
-            <div className="hero__copy" data-reveal data-reveal-delay="60">
+            <div className="hero__copy">
               <SectionEyebrow>
                 <span className="eyebrow__spark"><Sparkles size={13} strokeWidth={2.25} /></span>
-                Premium pre-owned smartphones / Ireland
+                Retail &amp; wholesale enquiries / Ireland
               </SectionEyebrow>
               <h1 id="hero-title">
-                A sharper standard<br />
-                <em>for smartphone resale.</em>
+                Pre-owned smartphones{" "}
+                <em>for the trade.</em>
               </h1>
               <p className="hero__intro">
-                D8D Tech is building a clearer route to quality pre-owned smartphones—bringing considered sourcing, transparent preparation and a premium product experience to retail and wholesale partners.
+                Source for a shop or wholesale business? Tell D8D Tech what you’re looking for.
               </p>
-              <p className="hero__status">Not currently accepting orders, payments or devices.</p>
-              <div className="hero__actions">
-                <a className="button button--primary" href="#approach">
-                  Explore our standard <ArrowDownRight size={18} />
-                </a>
-                <a className="text-link" href="#contact">
-                  Start the conversation <MoveRight size={17} />
-                </a>
-              </div>
+              <p className="hero__qualifier">{orderStatus}</p>
+              <TradeActions />
             </div>
 
             <div className="hero-object" aria-hidden="true" data-reveal data-reveal-delay="150">
@@ -159,7 +166,6 @@ export default function Home() {
             </div>
           </div>
           <div className="hero__footer">
-            <p>Premium pre-owned smartphones. Built for better trade.</p>
             <a href="#approach" aria-label="Explore the D8D Tech standard">
               <span>Scroll to discover</span><ArrowDownRight size={18} />
             </a>
@@ -170,9 +176,9 @@ export default function Home() {
           <div className="section__grid">
             <div className="section-intro" data-reveal>
               <SectionEyebrow>The D8D standard</SectionEyebrow>
-              <h2 id="approach-title">Designed for confidence at every stage.</h2>
+              <h2 id="approach-title">What we’re building towards.</h2>
               <p>
-                Every device journey is shaped around the details that matter: condition, data care, honest grading and a considered presentation ready for its next owner.
+                Our sourcing, testing and sales arrangements are in development. Here’s what we want trade buyers to be able to check.
               </p>
               <p className="section-intro__note">
                 A premium pre-owned experience starts with the right information, handled with care and presented with purpose.
@@ -203,57 +209,48 @@ export default function Home() {
               <article>
                 <span className="audience__icon audience__icon--circle" aria-hidden="true"><span /></span>
                 <h3>Retail partners</h3>
-                <p>Quality pre-owned smartphones presented with clear information, considered preparation and a premium point of view.</p>
+                <p>Let us know which models, conditions and order sizes your customers ask for.</p>
               </article>
               <article>
                 <span className="audience__icon audience__icon--bars" aria-hidden="true"><span /><span /><span /></span>
                 <h3>Wholesale partners</h3>
-                <p>A thoughtful trade relationship built around useful product information, practical handling and direct communication.</p>
+                <p>Talk to us about your target grades, quantities and sourcing requirements.</p>
               </article>
             </div>
           </div>
         </section>
 
-        <section id="status" className="status section" aria-labelledby="status-title">
-          <div className="status__card" data-reveal>
-            <div className="status__card-top">
-              <SectionEyebrow>Our focus</SectionEyebrow>
-              <span className="status-pill"><span className="status-dot" /> Ireland</span>
-            </div>
-            <div className="status__content">
-              <h2 id="status-title">The standard is <em>taking shape.</em></h2>
+        <section id="contact" className="contact section" aria-labelledby="contact-title">
+          <div className="contact__inner">
+            <div className="contact__heading">
+              <SectionEyebrow>Start the conversation</SectionEyebrow>
+              <h2 id="contact-title">Let’s talk <em>trade.</em></h2>
               <p>
-                D8D Tech is developing its sourcing, testing and sales arrangements in Ireland. We welcome retail and wholesale enquiries, but are not currently accepting orders, payments or devices.
+                Tell us which devices, grades and quantities you’re looking for.
               </p>
-              <div className="status__divider" />
-              <ul className="status__facts">
-                <li><Check size={17} aria-hidden="true" /> Focused on a premium pre-owned smartphone standard</li>
-                <li><Check size={17} aria-hidden="true" /> Built for wholesale and retail partnership</li>
-              </ul>
+              <TradeActions />
+              <a className="trade-email" href="mailto:info@d8dtech.com"><Mail size={18} aria-hidden="true" /> info@d8dtech.com</a>
             </div>
-            <div className="status__number" aria-hidden="true">08</div>
+            <div id="trade-updates"><TradeSignup /></div>
           </div>
         </section>
 
-        <section id="contact" className="contact section" aria-labelledby="contact-title">
-          <div className="contact__inner" data-reveal>
-            <div className="contact__heading">
-              <SectionEyebrow>Start the conversation</SectionEyebrow>
-              <h2 id="contact-title">Ready to talk phones? <em>Let’s connect.</em></h2>
-              <p>
-                Email us to discuss retail and wholesale partnerships. We look forward to hearing from you.
-              </p>
+        <section id="trade-faq" className="trade-faq section" aria-labelledby="trade-faq-title">
+          <div className="section__grid">
+            <div className="section-intro">
+              <SectionEyebrow>Trade FAQ</SectionEyebrow>
+              <h2 id="trade-faq-title">Good to know.</h2>
             </div>
-            <div className="contact__channels" aria-label="Contact channels">
-              <div className="contact-channel">
-                <span className="contact-channel__icon" aria-hidden="true"><MessageCircle size={21} /></span>
-                <span><strong>WhatsApp</strong><small>Contact opening soon</small></span>
-              </div>
-              <a className="contact-channel" href="mailto:info@d8dtech.com">
-                <span className="contact-channel__icon" aria-hidden="true"><Mail size={21} /></span>
-                <span><strong>Email</strong><small>info@d8dtech.com</small></span>
-              </a>
-            </div>
+            <dl>
+              <dt>Who should get in touch?</dt>
+              <dd>Retailers and wholesalers looking to source pre-owned smartphones can <a href="#contact">contact D8D Tech</a> to discuss their requirements.</dd>
+              <dt>Can I place an order?</dt>
+              <dd>{orderStatus} We have not published stock, pricing or delivery terms.</dd>
+              <dt>What is your approach to device preparation?</dt>
+              <dd>We’re developing arrangements for device inspection, function testing, data erasure, condition grading and packaging.</dd>
+              <dt>How can I hear from D8D Tech?</dt>
+              <dd>Use our <a href="#contact">contact options</a> for enquiries. {signupEndpoint ? "You can also join trade updates by confirming your email address." : "Online signup for trade updates is not open yet."}</dd>
+            </dl>
           </div>
         </section>
 
@@ -290,7 +287,7 @@ export default function Home() {
         <div className="site-footer__bottom">
           <p>© {new Date().getFullYear()} D8D Tech.</p>
           <p>Enquiries welcome. Not currently accepting orders.</p>
-          {measurementConfigured && <a href="/privacy.html">Privacy notice</a>}
+          {(signupEndpoint || measurementConfigured) && <a className="trade-privacy" href="/privacy.html">Privacy notice</a>}
         </div>
       </footer>
       <MeasurementConsent />

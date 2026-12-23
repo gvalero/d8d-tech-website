@@ -42,7 +42,7 @@ jobs:
       - name: Typecheck
         run: pnpm check
 
-      - name: Test measurement configuration
+      - name: Test consent and trade signup
         run: pnpm test
 
       - name: Build production Pages site
@@ -51,6 +51,8 @@ jobs:
           D8D_REQUIRE_MEASUREMENT_DISABLED: "true"
           VITE_GOOGLE_SITE_VERIFICATION: ${{ vars.VITE_GOOGLE_SITE_VERIFICATION }}
           VITE_BING_SITE_VERIFICATION: ${{ vars.VITE_BING_SITE_VERIFICATION }}
+          VITE_TRADE_SIGNUP_URL: ${{ vars.VITE_TRADE_SIGNUP_URL }}
+          TRADE_SIGNUP_PRIVACY_TEXT: ${{ vars.TRADE_SIGNUP_PRIVACY_TEXT }}
         run: pnpm build:pages
 
       - name: Upload Pages artifact

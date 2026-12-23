@@ -1,15 +1,17 @@
 # Discoverability and measurement
 
-D8D Tech's website is an informational **pre-launch** page, not a trading business or product catalogue. Search engines and AI services decide independently whether to include, rank or cite it. These measures improve eligibility; they do not guarantee visibility.
+This is an indexable trade-enquiry page, not a product catalogue or order channel. Search and AI tools get the same homepage and public trade FAQ as readers. Search engines and AI search products decide independently whether and when to include it; there is no guaranteed ranking or chatbot citation.
 
 ## What is prepared
 
-- The canonical homepage is `https://d8dtech.com/`. GitHub Pages serves the pre-rendered factual page, canonical, metadata and a sitemap without requiring JavaScript. The social card and minimal `WebSite` structured data use the same pre-launch facts; no products, stock, reviews or incorporated company are invented.
+- The canonical homepage is `https://d8dtech.com/`. GitHub Pages serves the pre-rendered factual page, canonical, metadata and a sitemap without requiring JavaScript. The social card and minimal `WebSite` structured data use the same trade-enquiry facts; no products, stock, reviews or incorporated company are invented.
 - `robots.txt` allows general crawlers including OpenAI's `OAI-SearchBot`, Anthropic's `Claude-SearchBot` and Bing's crawler. It deliberately blocks the separate training crawlers `GPTBot` and `ClaudeBot`. It also blocks `Google-Extended`, which affects Gemini grounding as well as certain AI training uses. That last restriction can reduce Gemini visibility. Do not silently change these owner-controlled choices merely to improve an SEO score. Robots rules are voluntary, not access controls.
 - The site has optional public verification-token fields for Google and Bing, and optional consent-gated GA4 and Clarity slots. **No account, ID, token, visitor measurement or session recording is activated by the placeholders.** The sample `.env.example` contains no real values.
 - A short optional `llms.txt` mirrors the homepage for tools that choose to read it. It is not a universally adopted standard and is not required for indexing; keep it current when business facts change. Prioritize accurate, accessible HTML. Neither schema nor an AI-specific file guarantees citation.
 
-## Connect Search Console and Bing later
+For a discovery baseline, record dated Search Console and Bing indexing results and repeat a fixed set of branded and trade-intent AI search questions. Record whether the homepage is cited and whether the answer gets availability and contact options right. Later, if tracking is approved, measure `trade_signup_click`, `trade_signup_request`, and `whatsapp_click` through the existing opt-in layer. Count confirmed signups separately, in aggregate; a WhatsApp click is not proof of a conversation. Never include addresses, tokens, phone numbers, message contents or query strings in events. A future provider needs its own approved purpose, consent integration, and disclosure.
+
+## Connect Search Console and Bing
 
 1. Sign in to [Google Search Console](https://search.google.com/search-console/) with the owner's Google account and check for an existing property before creating one. Prefer the **Domain** property `d8dtech.com`: Google provides a DNS TXT verification value, which must be added at the DNS provider. A Google Domain property cannot be verified by an HTML meta tag.
 2. Alternatively, for the exact `https://d8dtech.com/` **URL-prefix property**, choose HTML-tag verification and add the provider-issued content value as the GitHub Actions variable `VITE_GOOGLE_SITE_VERIFICATION`. Rebuild and deploy, then complete verification in Search Console. The field is public and must not contain account credentials.
@@ -20,6 +22,8 @@ D8D Tech's website is an informational **pre-launch** page, not a trading busine
 GitHub Actions variables are set under **Repository → Settings → Secrets and variables → Actions → Variables**. Permission to change them is required; if the connected GitHub integration cannot access repository variables, an owner or administrator must add them. Search-verification tokens are public metadata. Never put credentials or API secrets in Actions variables or source control.
 
 ## Enable optional analytics later
+
+Trade-list opt-in is separate and must not turn analytics on.
 
 The checked-in `.env.production` contains the public GA4 and Clarity identifiers, leaves the unconfirmed privacy identity/contact blank, and sets `VITE_MEASUREMENT_ENABLED=false`. Confirm the identity and working contact with the owner before publishing them. Both GitHub Actions workflows use that production config and explicitly require the measurement gate to remain false. Thus the build sends **no Google Analytics or Microsoft Clarity requests** and displays no tracking banner. Do not change the gate until the privacy notice, provider terms/settings and consent checks have passed review. The existing code supports either provider independently or both together.
 

@@ -112,6 +112,8 @@ Below these sizes, use the supplied favicon rather than redrawing or simplifying
 
 ### Tested text/background pairings
 
+For the revised trade site, the main Paper surface is warmer (`#F7F4EE`) and supporting Paper Warm is linen (`#EEE8DE`). Keep Ink/Night and Mint as the anchors; use gold sparingly and prefer deep teal focus outlines on light surfaces. The reference palettes inform the relative balance, not a replacement for the D8D palette. The table below also retains legacy paper combinations for existing brand exports.
+
 The following WCAG contrast ratios were calculated from the defined HEX values and are suitable for normal text unless otherwise noted:
 
 | Foreground | Background | Ratio | Use |

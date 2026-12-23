@@ -13,8 +13,10 @@ assert.match(html, /src="\/assets\/[^"]+\.js"/, "Pages JavaScript must load from
 assert.match(html, /href="\/assets\/[^"]+\.css"/, "Pages CSS must load from the custom domain root");
 assert.doesNotMatch(html, /(?:src|href)="\/d8d-tech-website\//, "Project-path assets break the custom domain");
 assert.match(html, /<div id="root"><div class="site-shell">/, "Home content must be visible to crawlers without JavaScript");
-assert.match(html, /<h1[^>]*>A sharper standard/, "The pre-launch homepage must have a crawlable heading");
-assert.match(html, /<a class="contact-channel" href="mailto:info@d8dtech\.com">/, "The email contact must open a message to the public info address");
+assert.match(html, /<h1[^>]*>Pre-owned smartphones/, "The trade proposition must be crawlable");
+assert.match(html, /href="mailto:info@d8dtech\.com"/, "Keep an email fallback");
+assert.equal((html.match(/href="https:\/\/wa\.me\/353899819896"/g) ?? []).length, 2, "WhatsApp Business CTAs must be present in the hero and contact section");
+assert.match(html, /id="trade-faq"/, "The trade FAQ must be readable without JavaScript");
 assert.doesNotMatch(html, /launching soon|email contact details will be announced|Contact and ordering information will be announced/i, "Remove stale launch and email placeholders");
 assert.match(html, /not currently accepting orders, payments or devices/, "Contact availability must not imply commerce is open");
 assert.match(html, /rel="canonical" href="https:\/\/d8dtech\.com\/"/);
@@ -49,6 +51,13 @@ const aiSummary = readFileSync(new URL("../dist/public/llms.txt", import.meta.ur
 assert.match(aiSummary, /not currently accepting orders, payments or devices/i);
 assert.match(aiSummary, /https:\/\/d8dtech\.com\//);
 const privacyPage = new URL("../dist/public/privacy.html", import.meta.url);
+const signup = Boolean(env.VITE_TRADE_SIGNUP_URL);
+assert.equal((html.match(/href="#trade-updates"/g) ?? []).length, signup ? 2 : 0, "Signup CTAs must appear only when signup is configured");
+if (signup) {
+  assert.ok(existsSync(privacyPage), "Trade signup requires a privacy notice");
+  assert.match(readFileSync(privacyPage, "utf8"), /<h2 id="trade-updates">Trade updates<\/h2>/);
+  assert.match(html, /href="\/privacy\.html"/, "Privacy notice must remain accessible from the homepage");
+}
 if (env.VITE_MEASUREMENT_ENABLED === "true") {
   assert.ok(existsSync(privacyPage), "Measurement requires a privacy notice");
   const privacy = readFileSync(privacyPage, "utf8");
@@ -83,8 +92,10 @@ if (env.VITE_MEASUREMENT_ENABLED === "true") {
   assert.match(privacy, /Irish Data Protection Commission/);
   assert.match(privacy, /dataprotection\.ie\/faqs\/cookies/);
 } else {
-  assert.ok(!existsSync(privacyPage), "Do not publish a placeholder privacy notice");
-  assert.doesNotMatch(html, /href="\/privacy\.html"/, "Do not link to an unpublished notice");
+  if (!signup) {
+    assert.ok(!existsSync(privacyPage), "Do not publish a placeholder privacy notice");
+    assert.doesNotMatch(html, /href="\/privacy\.html"/, "Do not link to an unpublished notice");
+  }
   assert.doesNotMatch(html, /googletagmanager\.com|clarity\.ms/, "Tracking must not load by default");
   const assetDir = new URL("../dist/public/assets/", import.meta.url);
   for (const file of readdirSync(assetDir).filter(name => /\.js(?:\.map)?$/.test(name))) {

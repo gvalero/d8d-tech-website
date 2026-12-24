@@ -2,7 +2,7 @@
 // Usage: node worker/issue-confirmations.mjs [--config worker/wrangler.jsonc] [--database d8d-trade-updates]
 import { execFileSync } from "node:child_process";
 import { createHash, randomBytes } from "node:crypto";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 
 const API_ORIGIN = "https://api.d8dtech.com";
 const sqlString = value => `'${String(value).replaceAll("'", "''")}'`;
@@ -35,10 +35,12 @@ D8D TECH LIMITED, registered in Ireland, company no. 830283`;
 }
 
 function d1(args, command) {
+  // Run the pinned wrangler with node directly: a shell would interpret characters in subscriber emails.
+  const wrangler = fileURLToPath(new URL("../node_modules/wrangler/bin/wrangler.js", import.meta.url));
   const output = execFileSync(
-    "npx",
-    ["wrangler", "d1", "execute", ...args, "--remote", "--json", "--command", command],
-    { encoding: "utf8", shell: process.platform === "win32", stdio: ["ignore", "pipe", "inherit"] }
+    process.execPath,
+    [wrangler, "d1", "execute", ...args, "--remote", "--json", "--command", command],
+    { encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 16 * 1024 * 1024 }
   );
   return JSON.parse(output);
 }

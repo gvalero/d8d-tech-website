@@ -148,7 +148,7 @@ ${tradeSection}
 <li><a href="https://www.dataprotection.ie/en/dpc-guidance/guidance-cookies-and-other-tracking-technologies">Irish Data Protection Commission: cookies and tracking technologies guidance</a></li>
 <li><a href="https://www.dataprotection.ie/en/individuals/rights-individuals-under-general-data-protection-regulation">Irish Data Protection Commission: GDPR rights</a></li>
 </ul>
-<p class="notice-box"><strong>Scope.</strong> This notice describes the optional measurement services used by this website.</p>
+<p class="notice-box"><strong>Scope.</strong> This notice describes the optional measurement services used by this website${signup ? " and the trade updates list" : ""}.</p>
 </main></body></html>`;
     writePage("privacy.html", privacy);
   }

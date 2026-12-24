@@ -8,9 +8,10 @@
   "routes": [{ "pattern": "api.d8dtech.com", "custom_domain": true }],
   "vars": {
     "SIGNUP_ENABLED": "false",
+    "CONFIRMATION_MODE": "manual",
     "SITE_ORIGIN": "https://d8dtech.com",
     "EMAIL_FROM": "",
-    "NOTICE_VERSION": "2026-12-23",
+    "NOTICE_VERSION": "2026-12-24",
   },
   "d1_databases": [
     {
@@ -26,7 +27,6 @@
       "simple": { "limit": 5, "period": 60 },
     },
   ],
-  "send_email": [{ "name": "EMAIL", "remote": true }],
   "triggers": { "crons": ["17 3 * * *"] },
   "observability": { "enabled": false },
 }

@@ -1,5 +1,9 @@
 const DAY = 86400;
 const COOLDOWN = 900;
+// In manual mode an operator issues links with issue-confirmations.mjs and emails them by hand.
+const manual = env => env.CONFIRMATION_MODE === "manual";
+const linkTtl = env => (manual(env) ? 7 * DAY : DAY);
+const UNISSUED_TTL = 14 * DAY;
 const encoder = new TextEncoder();
 
 const token = () =>
@@ -81,9 +85,9 @@ async function manage(request, url, env, now) {
   if (confirming) {
     const result = await env.DB.prepare(
       `UPDATE trade_subscribers SET state='confirmed', consented_at=?, confirmation_hash=NULL
-       WHERE confirmation_hash=? AND state='pending' AND requested_at>?`
+       WHERE confirmation_hash=? AND state='pending' AND link_issued_at>?`
     )
-      .bind(now, digest, now - DAY)
+      .bind(now, digest, now - linkTtl(env))
       .run();
     return result.meta.changes
       ? page(
@@ -148,16 +152,17 @@ async function subscribe(request, url, env, now) {
     if (email.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
       return respond(400);
 
+    const isManual = manual(env);
     const confirmation = token();
     const unsubscribe = token();
-    const confirmationHash = await hash(confirmation);
+    const confirmationHash = isManual ? null : await hash(confirmation);
     const reservation = await env.DB.prepare(
-      `INSERT INTO trade_subscribers (email, state, requested_at, notice_version, confirmation_hash, unsubscribe_hash)
-       VALUES (?, 'pending', ?, ?, ?, ?)
+      `INSERT INTO trade_subscribers (email, state, requested_at, notice_version, confirmation_hash, unsubscribe_hash, link_issued_at)
+       VALUES (?, 'pending', ?, ?, ?, ?, ?)
        ON CONFLICT(email) DO UPDATE SET state='pending', consented_at=NULL,
          requested_at=excluded.requested_at,
          notice_version=excluded.notice_version, confirmation_hash=excluded.confirmation_hash,
-         unsubscribe_hash=excluded.unsubscribe_hash
+         unsubscribe_hash=excluded.unsubscribe_hash, link_issued_at=excluded.link_issued_at
        WHERE trade_subscribers.state IN ('pending', 'unsubscribed')
          AND trade_subscribers.requested_at<=?`
     )
@@ -166,11 +171,12 @@ async function subscribe(request, url, env, now) {
         now,
         env.NOTICE_VERSION,
         confirmationHash,
-        await hash(unsubscribe),
+        isManual ? null : await hash(unsubscribe),
+        isManual ? null : now,
         now - COOLDOWN
       )
       .run();
-    if (reservation.meta.changes === 0) return respond(202);
+    if (reservation.meta.changes === 0 || isManual) return respond(202);
     try {
       const confirmUrl = new URL(`/confirm?code=${confirmation}`, url.origin)
         .href;
@@ -205,11 +211,10 @@ export default {
       if (
         env.SIGNUP_ENABLED !== "true" ||
         !env.SITE_ORIGIN ||
-        !env.EMAIL_FROM ||
         !env.NOTICE_VERSION ||
         !env.DB ||
         !env.SIGNUP_LIMIT ||
-        !env.EMAIL
+        (!manual(env) && (!env.EMAIL_FROM || !env.EMAIL))
       ) {
         return new Response(null, {
           status: 503,
@@ -233,11 +238,13 @@ export default {
     return new Response(null, { status: 404 });
   },
   async scheduled(_event, env) {
-    const cutoff = Math.floor(Date.now() / 1000) - DAY;
+    const now = Math.floor(Date.now() / 1000);
     await env.DB.prepare(
-      "DELETE FROM trade_subscribers WHERE state='pending' AND requested_at<=?"
+      `DELETE FROM trade_subscribers WHERE state='pending' AND (
+         (link_issued_at IS NOT NULL AND link_issued_at<=?) OR
+         (link_issued_at IS NULL AND requested_at<=?))`
     )
-      .bind(cutoff)
+      .bind(now - linkTtl(env), now - UNISSUED_TTL)
       .run();
   },
 };

@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import { DatabaseSync } from "node:sqlite";
 import { test } from "node:test";
 import worker from "./trade-updates.mjs";
+import { issueLinks } from "./issue-confirmations.mjs";
 
 const site = "https://d8dtech.com";
 const api = "https://api.d8dtech.com";
@@ -11,12 +12,8 @@ const email = "trade@example.com";
 function fixture(t) {
   const db = new DatabaseSync(":memory:");
   t.after(() => db.close());
-  db.exec(
-    readFileSync(
-      new URL("./migrations/0001_trade_updates.sql", import.meta.url),
-      "utf8"
-    )
-  );
+  for (const migration of ["0001_trade_updates.sql", "0002_manual_confirmation.sql"])
+    db.exec(readFileSync(new URL(`./migrations/${migration}`, import.meta.url), "utf8"));
   const messages = [];
   const env = {
     SIGNUP_ENABLED: "true",
@@ -148,9 +145,33 @@ test("recovers after sending fails and purges expired unconfirmed addresses", as
   assert.equal((await f.signup()).status, 202);
   const [confirm] = f.messages[0].text.match(/https:\/\/\S+/g);
   f.db
-    .prepare("UPDATE trade_subscribers SET requested_at=?")
-    .run(Math.floor(Date.now() / 1000) - 86401);
+    .prepare("UPDATE trade_subscribers SET requested_at=?, link_issued_at=?")
+    .run(Math.floor(Date.now() / 1000) - 86401, Math.floor(Date.now() / 1000) - 86401);
   assert.equal((await f.action(confirm)).status, 400);
+  await worker.scheduled({}, f.env);
+  assert.equal(f.get(), undefined);
+});
+
+test("manual mode stores requests without email until an operator issues links", async t => {
+  const f = fixture(t);
+  f.env.CONFIRMATION_MODE = "manual";
+  delete f.env.EMAIL;
+  assert.equal((await f.signup()).status, 202);
+  assert.equal(f.messages.length, 0);
+  assert.equal(f.get().state, "pending");
+  assert.equal(f.get().confirmation_hash, null);
+
+  const [issued] = issueLinks([email]);
+  f.db.exec(issued.sql);
+  const local = url => url.replace("https://api.d8dtech.com", api);
+  assert.equal((await f.action(local(issued.confirmUrl))).status, 200);
+  assert.equal(f.get().state, "confirmed");
+  assert.equal((await f.action(local(issued.unsubscribeUrl))).status, 200);
+  assert.equal(f.get().state, "unsubscribed");
+
+  f.db.prepare("UPDATE trade_subscribers SET requested_at=requested_at-901").run();
+  assert.equal((await f.signup()).status, 202);
+  f.db.prepare("UPDATE trade_subscribers SET requested_at=requested_at-14*86400").run();
   await worker.scheduled({}, f.env);
   assert.equal(f.get(), undefined);
 });

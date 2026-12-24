@@ -224,6 +224,25 @@ function loadMeasurement(host: Window, doc: Document, preference: MeasurementPre
   }
 }
 
+export type ConversionEvent =
+  | "trade_signup_click" | "trade_signup_start" | "trade_signup_request" | "trade_signup_error"
+  | "whatsapp_click" | "email_click" | "section_view";
+
+/**
+ * Send an aggregate funnel event to whichever providers are currently loaded.
+ * Never pass emails, phone numbers, tokens or free text in params.
+ */
+export function trackEvent(name: ConversionEvent, params: Record<string, string> = {},
+                           host: Window = window, doc: Document = document) {
+  try {
+    if (doc.querySelector('script[data-d8d-measurement="ga"]')) host.gtag?.("event", name, params);
+    if (doc.querySelector('script[data-d8d-measurement="clarity"]')) {
+      host.clarity?.("event", name);
+      for (const [key, value] of Object.entries(params)) host.clarity?.("set", key, value);
+    }
+  } catch { /* Measurement must never break the page. */ }
+}
+
 export type ConsentState = { preference: MeasurementPreference | null; error: boolean; defaulted?: boolean };
 
 /** Providers load by default; a saved rejection (or unreadable storage) keeps them off. */

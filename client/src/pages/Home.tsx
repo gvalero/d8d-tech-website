@@ -7,13 +7,50 @@ import {
   Sparkles,
   X,
 } from "lucide-react";
-import { type ReactNode, useEffect, useRef } from "react";
+import { Fragment, type ReactNode, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
 import MeasurementConsent, { measurementConfigured } from "@/components/MeasurementConsent";
 import TradeSignup, { signupEndpoint } from "@/components/TradeSignup";
 import { trackEvent } from "@/lib/measurement";
 
 const orderStatus = "We welcome trade enquiries, but are not currently accepting orders, payments or devices.";
+const whatsappUrl = "https://wa.me/353899819896";
+const whatsappDisplay = "+353 89 981 9896";
+
+type FaqItem = { question: string; answer: ReactNode; text: string };
+
+function tradeFaq(signupOpen: boolean): FaqItem[] {
+  const hearFrom = signupOpen
+    ? "Join trade updates by confirming your email address, and we’ll tell you first when ordering opens."
+    : "Online signup for trade updates is not open yet.";
+  return [
+    {
+      question: "Who should get in touch?",
+      text: "Retailers and wholesalers looking to source pre-owned smartphones can contact D8D Tech to discuss their requirements.",
+      answer: <>Retailers and wholesalers looking to source pre-owned smartphones can <a href="#contact">contact D8D Tech</a> to discuss their requirements.</>,
+    },
+    {
+      question: "How do I contact D8D Tech?",
+      text: `Message us on WhatsApp Business at ${whatsappDisplay} or email info@d8dtech.com. Tell us which models, grades and quantities you’re looking for.`,
+      answer: <>Message us on <a href={whatsappUrl}>WhatsApp Business at {whatsappDisplay}</a> or email <a href="mailto:info@d8dtech.com">info@d8dtech.com</a>. Tell us which models, grades and quantities you’re looking for.</>,
+    },
+    {
+      question: "Can I place an order?",
+      text: `${orderStatus} We have not published stock, pricing or delivery terms. ${hearFrom}`,
+      answer: <>{orderStatus} We have not published stock, pricing or delivery terms. {hearFrom}</>,
+    },
+    {
+      question: "What is your approach to device preparation?",
+      text: "We’re developing arrangements for device inspection, function testing, data erasure, condition grading and packaging.",
+      answer: <>We’re developing arrangements for device inspection, function testing, data erasure, condition grading and packaging.</>,
+    },
+    {
+      question: "Where is D8D Tech based?",
+      text: "D8D Tech is D8D TECH LIMITED, registered in Ireland (company no. 830283), with its registered office in Wicklow.",
+      answer: <>D8D Tech is D8D TECH LIMITED, registered in Ireland (company no. 830283), with its registered office in Wicklow.</>,
+    },
+  ];
+}
 
 function TradeActions() {
   return (
@@ -21,7 +58,7 @@ function TradeActions() {
       {signupEndpoint && <a className="button button--primary" href="#trade-updates">
         Join trade updates <ArrowDownRight size={18} aria-hidden="true" />
       </a>}
-      <a className={`button ${signupEndpoint ? "button--outline" : "button--primary"}`} href="https://wa.me/353899819896">
+      <a className={`button ${signupEndpoint ? "button--outline" : "button--primary"}`} href={whatsappUrl}>
         Chat on WhatsApp <MessageCircle size={18} aria-hidden="true" />
       </a>
     </div>
@@ -52,6 +89,16 @@ function SectionEyebrow({ children }: { children: ReactNode }) {
 
 export default function Home() {
   const mobileNavigationRef = useRef<HTMLDetailsElement>(null);
+  const faq = tradeFaq(Boolean(signupEndpoint));
+  const faqJsonLd = JSON.stringify({
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faq.map((item) => ({
+      "@type": "Question",
+      name: item.question,
+      acceptedAnswer: { "@type": "Answer", text: item.text },
+    })),
+  }).replaceAll("<", "\\u003c");
 
   useEffect(() => {
     if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
@@ -172,7 +219,11 @@ export default function Home() {
               <p className="hero__intro">
                 Source for a shop or wholesale business? Tell D8D Tech what you’re looking for.
               </p>
-              <p className="hero__qualifier">{orderStatus}</p>
+              <p className="hero__qualifier">
+                {signupEndpoint
+                  ? "Ordering isn’t open yet. Join trade updates to hear first when it is, or chat with us now about what you need."
+                  : orderStatus}
+              </p>
               <TradeActions />
             </div>
 
@@ -273,15 +324,18 @@ export default function Home() {
               <h2 id="trade-faq-title">Good to know.</h2>
             </div>
             <dl>
-              <dt>Who should get in touch?</dt>
-              <dd>Retailers and wholesalers looking to source pre-owned smartphones can <a href="#contact">contact D8D Tech</a> to discuss their requirements.</dd>
-              <dt>Can I place an order?</dt>
-              <dd>{orderStatus} We have not published stock, pricing or delivery terms.</dd>
-              <dt>What is your approach to device preparation?</dt>
-              <dd>We’re developing arrangements for device inspection, function testing, data erasure, condition grading and packaging.</dd>
-              <dt>How can I hear from D8D Tech?</dt>
-              <dd>Use our <a href="#contact">contact options</a> for enquiries. {signupEndpoint ? "You can also join trade updates by confirming your email address." : "Online signup for trade updates is not open yet."}</dd>
+              {faq.map((item) => (
+                <Fragment key={item.question}>
+                  <dt>{item.question}</dt>
+                  <dd>{item.answer}</dd>
+                </Fragment>
+              ))}
             </dl>
+            <script
+              type="application/ld+json"
+              // The markup mirrors the visible FAQ text exactly.
+              dangerouslySetInnerHTML={{ __html: faqJsonLd }}
+            />
           </div>
         </section>
 

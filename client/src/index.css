@@ -329,5 +329,9 @@ h1 em, h2 em { color: var(--mint); font-style: italic; }
 .measurement-consent label { display: block; padding: 8px 0; cursor: pointer; }
 .measurement-consent input { width: 18px; height: 18px; margin-right: 8px; vertical-align: middle; }
 .measurement-consent__actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+.measurement-consent--compact { max-width: 760px; padding: 14px 16px; font-size: 14px; }
+.measurement-consent--compact p { margin: 0; }
+.measurement-consent--compact .measurement-consent__actions { margin-top: 10px; }
+@media (min-width: 720px) { .measurement-consent--compact { display: flex; align-items: center; gap: 16px; } .measurement-consent--compact .measurement-consent__actions { flex-wrap: nowrap; margin-top: 0; } .measurement-consent--compact button { white-space: nowrap; } }
 .measurement-consent button { min-height: 44px; padding: 8px 14px; border: 1px solid #071522; border-radius: 8px; background: #fff; color: #071522; cursor: pointer; }
 .measurement-consent button:focus-visible, .measurement-settings:focus-visible, .measurement-consent a:focus-visible { outline: 3px solid #075d53; outline-offset: 2px; }

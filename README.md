@@ -70,7 +70,7 @@ Start with these files:
 - The website prominently states that the business is in preparation and is **not accepting orders, payments or devices**.
 - The end-of-page contact pathway uses the owner-published `info@d8dtech.com` email; it does not provide a WhatsApp number or collect messages through a form.
 - It does not invent a company number, legal name, registered address, delivery coverage, certification, supplier, inventory, warranty, environmental statistic or operating capacity.
-- It does not include Product, Offer, review or fictional Organisation structured data.
+- It does not include Product, Offer or review structured data; the Organization markup uses only the registered company details shown in the footer.
 - It uses the owner-approved `d8dtech.com` domain and allows indexing of the factual pre-launch page.
 - It uses CSS/vector artwork rather than external visual assets; see `ASSET-LICENSES.md`.
 

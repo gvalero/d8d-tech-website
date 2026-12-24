@@ -15,7 +15,7 @@ assert.doesNotMatch(html, /(?:src|href)="\/d8d-tech-website\//, "Project-path as
 assert.match(html, /<div id="root"><div class="site-shell">/, "Home content must be visible to crawlers without JavaScript");
 assert.match(html, /<h1[^>]*>Pre-owned smartphones/, "The trade proposition must be crawlable");
 assert.match(html, /href="mailto:info@d8dtech\.com"/, "Keep an email fallback");
-assert.equal((html.match(/href="https:\/\/wa\.me\/353899819896"/g) ?? []).length, 2, "WhatsApp Business CTAs must be present in the hero and contact section");
+assert.equal((html.match(/href="https:\/\/wa\.me\/353899819896"/g) ?? []).length, 3, "WhatsApp Business links must be present in the hero, contact section and FAQ");
 assert.match(html, /id="trade-faq"/, "The trade FAQ must be readable without JavaScript");
 assert.doesNotMatch(html, /launching soon|email contact details will be announced|Contact and ordering information will be announced/i, "Remove stale launch and email placeholders");
 assert.match(html, /not currently accepting orders, payments or devices/, "Contact availability must not imply commerce is open");
@@ -29,6 +29,17 @@ assert.ok(structuredData, "The homepage must include factual WebSite structured 
 const website = JSON.parse(structuredData[1]);
 assert.equal(website["@type"], "WebSite");
 assert.equal(website.url, "https://d8dtech.com/");
+const jsonLd = [...html.matchAll(/<script type="application\/ld\+json">\s*([\s\S]*?)\s*<\/script>/g)].map(match => JSON.parse(match[1]));
+const organization = jsonLd.find(item => item["@type"] === "Organization");
+assert.equal(organization?.legalName, "D8D TECH LIMITED");
+assert.equal(organization?.contactPoint?.telephone, "+353899819896");
+const faqPage = jsonLd.find(item => item["@type"] === "FAQPage");
+assert.ok(faqPage?.mainEntity?.length >= 4, "The visible trade FAQ must have matching FAQPage markup");
+const visibleText = html.replace(/<script[\s\S]*?<\/script>/g, "").replace(/<[^>]+>/g, "").replaceAll("&#x27;", "'");
+for (const { name, acceptedAnswer } of faqPage.mainEntity) {
+  assert.ok(visibleText.includes(name), `FAQ markup question must be visible: ${name}`);
+  assert.ok(visibleText.includes(acceptedAnswer.text), `FAQ markup answer must be visible: ${name}`);
+}
 for (const [variable, name] of [["VITE_GOOGLE_SITE_VERIFICATION", "google-site-verification"], ["VITE_BING_SITE_VERIFICATION", "msvalidate.01"]]) {
   const token = env[variable]?.trim();
   if (token) {
@@ -41,7 +52,7 @@ assert.ok(Buffer.byteLength(html) < 70_000, "The HTML document should stay below
 
 const robots = readFileSync(new URL("../dist/public/robots.txt", import.meta.url), "utf8");
 assert.match(robots, /Sitemap: https:\/\/d8dtech\.com\/sitemap\.xml/);
-assert.match(robots, /User-agent: \*\s+Allow: \//, "The public site must be crawlable");
+assert.match(robots, /User-agent: \*\s+Content-Signal: search=yes, ai-input=yes, ai-train=no\s+Allow: \//, "The public site must be crawlable, with search and AI answers allowed but not training");
 assert.match(robots, /User-agent: GPTBot\s+Disallow: \//);
 assert.match(robots, /User-agent: ClaudeBot\s+Disallow: \//);
 assert.match(robots, /User-agent: Google-Extended\s+Disallow: \//);

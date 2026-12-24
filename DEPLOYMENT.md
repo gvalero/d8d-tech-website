@@ -29,6 +29,16 @@ This repository publishes the D8D Tech pre-launch website through **GitHub Pages
 - Add a `CNAME` file only when a production custom domain and DNS ownership are confirmed.
 - Secrets are not required for the current static site. Add external integrations only through GitHub Secrets or environment secrets—never in source files.
 
+## Cloudflare in front of GitHub Pages
+
+Since 24 Dec 2026 `d8dtech.com` and `www` are **proxied** through Cloudflare (orange cloud) so AI Crawl Control shows which AI crawlers fetch the site. Zone settings that must stay this way:
+
+- **Security → Settings → AI Crawler and Agent access policies:** Search = Allow, Agents = Allow, Training = Block, **Bot Preference Sync off**. Cloudflare's defaults block AI search bots (OAI-SearchBot, PerplexityBot, Claude-SearchBot, ChatGPT-User) and replace our `robots.txt`; that defeats AI discoverability.
+- **Email Address Obfuscation off**, so crawlers without JavaScript see `info@d8dtech.com` rather than `[email protected]`.
+- Quick check: `curl -A "OAI-SearchBot/1.0" https://d8dtech.com/` returns 200, the `GPTBot` user agent returns 403, and `/robots.txt` starts with our own rules.
+
+To roll back, switch the apex A records and `www` CNAME to DNS-only.
+
 ## Trade updates: manual confirmation
 
 The Worker runs with `CONFIRMATION_MODE=manual`: signups are stored as pending and no email is sent automatically. To process them, run `node worker/issue-confirmations.mjs` after `pnpm install` (it uses the pinned local Wrangler and needs `pnpm exec wrangler login` or a token with D1 access; set `CLOUDFLARE_ACCOUNT_ID=f5af5b92e5434fcbf9234cf922778f07` if Wrangler asks). It creates confirm/unsubscribe links for each new signup and prints a ready-to-send email; send each one from info@d8dtech.com. Links expire after 7 days; requests without a link are deleted after 14 days. Choosing an automatic sender (Cloudflare Email Service or Zoho ZeptoMail) is tracked as an IT task in Notion; switching to `CONFIRMATION_MODE=email` needs a `send_email` binding, `EMAIL_FROM`, a notice update and a new `NOTICE_VERSION`.

@@ -94,14 +94,14 @@ export default function TradeSignup() {
               disabled={state === "pending"}
             >
               {state === "pending"
-                ? "Requesting confirmation…"
-                : "Send confirmation email"}
+                ? "Sending…"
+                : "Join trade updates"}
             </button>
           </form>
           <p role="status">
             {state === "sent" &&
-              "Check your email to confirm. If you already joined, there’s nothing else to do."}
-            {state === "pending" && "Requesting your confirmation email."}
+              "Thanks. We’ll email you a link to confirm, usually within two working days. If you already joined, there’s nothing else to do."}
+            {state === "pending" && "Sending your request."}
           </p>
           <noscript>
             <p>

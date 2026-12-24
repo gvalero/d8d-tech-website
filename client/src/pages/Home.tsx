@@ -52,10 +52,11 @@ function tradeFaq(signupOpen: boolean): FaqItem[] {
   ];
 }
 
-function TradeActions() {
+function TradeActions({ includeSignup = true }: { includeSignup?: boolean }) {
+  const showSignup = Boolean(signupEndpoint) && includeSignup;
   return (
     <div className="hero__actions trade-actions">
-      {signupEndpoint && <a className="button button--primary" href="#trade-updates">
+      {showSignup && <a className="button button--primary" href="#trade-updates">
         Join trade updates <ArrowDownRight size={18} aria-hidden="true" />
       </a>}
       <a className={`button ${signupEndpoint ? "button--outline" : "button--primary"}`} href={whatsappUrl}>
@@ -310,7 +311,8 @@ export default function Home() {
               <p>
                 Tell us which devices, grades and quantities you’re looking for.
               </p>
-              <TradeActions />
+              {/* The signup form sits beside this, so only WhatsApp is offered here. */}
+              <TradeActions includeSignup={false} />
               <a className="trade-email" href="mailto:info@d8dtech.com"><Mail size={18} aria-hidden="true" /> info@d8dtech.com</a>
             </div>
             <div id="trade-updates"><TradeSignup /></div>

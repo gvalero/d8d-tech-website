@@ -105,14 +105,15 @@ Below these sizes, use the supplied favicon rather than redrawing or simplifying
 | Deep field | Night | `#071522` | `7, 21, 34` | Hero, footer, dark feature fields. |
 | Primary light | Paper | `#F5F6F3` | `245, 246, 243` | Main site background and light logo field. |
 | Secondary light | Paper Warm | `#ECEFE9` | `236, 239, 233` | Soft sections and dividers. |
-| Renewal accent | Mint | `#30BFA5` | `48, 191, 165` | Teal `8`, primary action, small highlights and focus treatment. |
+| Renewal accent | Mint | `#30BFA5` | `48, 191, 165` | Teal `8`, headline italics, small brand highlights. Not used for buttons. |
+| Action accent | Amber | `#F5A623` | `245, 166, 35` | Reserved for calls to action: primary buttons and the "Get in touch" status dot. Hover `#FFBD4F`. |
 | Accent wash | Mint Pale | `#D6F2EB` | `214, 242, 235` | Soft tinted chips and restrained surfaces. |
 | Dawn accent | Gold | `#E8B85C` | `232, 184, 92` | Small status, horizon and focus accents only. |
 | Body neutral | Ink Soft | `#344255` | `52, 66, 85` | Supporting copy on light fields. |
 
 ### Tested text/background pairings
 
-For the revised trade site, the main Paper surface is warmer (`#F7F4EE`) and supporting Paper Warm is linen (`#EEE8DE`). Keep Ink/Night and Mint as the anchors; use gold sparingly and prefer deep teal focus outlines on light surfaces. The reference palettes inform the relative balance, not a replacement for the D8D palette. The table below also retains legacy paper combinations for existing brand exports.
+For the revised trade site, the main Paper surface is warmer (`#F7F4EE`) and supporting Paper Warm is linen (`#EEE8DE`). Follow 60-30-10: Paper is the calm 60% base, Ink/Night (with Mint as part of the brand family) the 30% support, and Amber the 10% accent that only marks actions, so the eye finds the button first. Do not use Amber for decoration. Use gold sparingly and prefer deep teal focus outlines on light surfaces. The reference palettes inform the relative balance, not a replacement for the D8D palette. The table below also retains legacy paper combinations for existing brand exports.
 
 The following WCAG contrast ratios were calculated from the defined HEX values and are suitable for normal text unless otherwise noted:
 
@@ -120,13 +121,15 @@ The following WCAG contrast ratios were calculated from the defined HEX values a
 | --- | --- | ---: | --- |
 | Ink `#0D1B2A` | Paper `#F5F6F3` | **16.03:1** | Primary light-surface text. |
 | Ink Soft `#344255` | Paper `#F5F6F3` | **9.41:1** | Supporting light-surface text. |
-| Ink `#0D1B2A` | Mint `#30BFA5` | **7.56:1** | Primary CTA text. |
+| Ink `#0D1B2A` | Mint `#30BFA5` | **7.56:1** | Text on Mint surfaces. |
 | Night `#071522` | Mint `#30BFA5` | **8.01:1** | Dark-surface accent labels. |
 | Night `#071522` | Gold `#E8B85C` | **10.04:1** | Dark-surface eyebrow or focus accent. |
+| Night `#071522` | Amber `#F5A623` | **9.09:1** | Primary button text. |
+| Night `#071522` | Amber Hover `#FFBD4F` | **11.10:1** | Primary button hover. |
 | Paper `#F5F6F3` | Night `#071522` | **16.99:1** | Primary dark-surface text. |
 | Ink `#0D1B2A` | Mint Pale `#D6F2EB` | **14.71:1** | Tinted tags and number chips. |
 
-Do **not** assume every palette-on-palette pairing is accessible. In particular, Mint and Gold are accents; their use as body-text colours on light fields is not approved.
+Do **not** assume every palette-on-palette pairing is accessible. In particular, Mint and Gold are accents; their use as body-text colours on light fields is not approved. Amber is likewise for button fills, not text.
 
 ## 5. Typography
 
@@ -159,6 +162,8 @@ The following are defined in `client/src/index.css` and should remain the single
 --mint: #30BFA5;
 --mint-pale: #D6F2EB;
 --gold: #E8B85C;
+--action: #F5A623;
+--action-hover: #FFBD4F;
 --ink-soft: #344255;
 --radius-sm: 12px;
 --radius-md: 20px;
@@ -176,7 +181,7 @@ The following are defined in `client/src/index.css` and should remain the single
 
 ### Controls
 
-- **Primary button:** Ink text on Mint, pill-shaped, 48–50 px minimum height, visible focus ring in Gold.
+- **Primary button:** Night text on Amber, pill-shaped, 48–50 px minimum height, visible focus ring in Gold.
 - **Text link:** semibold label with a small direction arrow; animated underline only on hover/focus.
 - **Navigation:** simple, visible text links; mobile menu is a real toggle button with `aria-expanded` and close-on-navigation behaviour.
 - **Focus:** a 3 px Gold outline with 4 px offset is present for keyboard navigation.

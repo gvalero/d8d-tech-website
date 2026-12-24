@@ -54,7 +54,7 @@ pnpm preview   # Preview the built output
 
 ## Recommended direction and assets
 
-The recommended direction is **Dawn Loop**. The teal figure-eight provides a continuous, restrained cue of renewal between two D forms, with a tightly kerned Tech lockup. The visual system uses Ink, Night, Paper, Mint and a minimal Gold focus detail.
+The recommended direction is **Dawn Loop**. The teal figure-eight provides a continuous, restrained cue of renewal between two D forms, with a tightly kerned Tech lockup. The visual system uses Ink, Night, Paper, Mint and a minimal Gold focus detail, with Amber reserved for calls to action (60-30-10).
 
 Start with these files:
 

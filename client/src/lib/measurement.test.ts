@@ -195,16 +195,30 @@ describe("cookie cleanup", () => {
 });
 
 describe("consent lifecycle", () => {
-  it("loads nothing without a saved choice and reject-all cleans old cookies", () => {
+  it("loads both providers by default and reject-all stops them, cleans cookies and reloads", () => {
     const { instance, host, doc, changes } = controller();
     instance.start();
-    expect(doc.scripts).toHaveLength(0);
-    expect(changes.at(-1)?.preference).toBeNull();
+    expect(doc.scripts.map(script => script.dataset.d8dMeasurement).sort()).toEqual(["clarity", "ga"]);
+    expect(changes.at(-1)).toMatchObject({ preference: null, defaulted: true, error: false });
+    expect(host.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
     instance.save(false, false);
     expect(JSON.parse(host.localStorage.getItem(CONSENT_STORAGE_KEY)!)).toMatchObject({ analytics: false, recordings: false });
     expect(doc.cookieWrites.some(v => v.startsWith("_ga="))).toBe(true);
     expect(doc.cookieWrites.some(v => v.startsWith("_clck="))).toBe(true);
+    expect(host.location.reload).toHaveBeenCalledOnce();
+    instance.dispose();
+    const reloaded = controller(both, host, new FakeDocument());
+    reloaded.instance.start();
+    expect(reloaded.doc.scripts).toHaveLength(0);
+    reloaded.instance.dispose();
+  });
+
+  it("confirms the default without reloading", () => {
+    const { instance, host, changes } = controller();
+    instance.start();
+    instance.save(true, true);
     expect(host.location.reload).not.toHaveBeenCalled();
+    expect(changes.at(-1)).toMatchObject({ defaulted: false, preference: { analytics: true, recordings: true } });
     instance.dispose();
   });
 
@@ -227,14 +241,12 @@ describe("consent lifecycle", () => {
     instance.dispose();
   });
 
-  it("captures the referral origin after consent without reloading the first opt-in", () => {
+  it("sends only the referral origin on the default load", () => {
     const host = new FakeWindow();
     const doc = new FakeDocument();
     doc.referrer = "https://chatgpt.com/private?prompt=secret#part";
     const first = controller(both, host, doc);
     first.instance.start();
-    expect(host.sessionStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
-    first.instance.save(true, false);
     expect(host.dataLayer?.find(args => args[0] === "config")?.[2]).toMatchObject({ page_referrer: "https://chatgpt.com/" });
     expect(host.dataLayer?.find(args => args[0] === "event")?.[2]).toMatchObject({ page_referrer: "https://chatgpt.com/" });
     expect(host.sessionStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();
@@ -246,6 +258,7 @@ describe("consent lifecycle", () => {
     const host = new FakeWindow();
     host.crypto.randomUUID = () => { throw new Error("unavailable"); };
     const doc = new FakeDocument();
+    store(host, makePreference(both, false, false));
     doc.referrer = "https://chatgpt.com/private";
     const first = controller(both, host, doc);
     first.instance.start();
@@ -312,32 +325,34 @@ describe("consent lifecycle", () => {
     reopened.instance.dispose();
   });
 
-  it("rejects malformed, expired, legacy, and changed-provider records without loading a tag", () => {
-    for (const raw of ["{", JSON.stringify({ analytics: true, recordings: true, savedAt: Date.now() }), JSON.stringify(makePreference(gaOnly, true, false)), JSON.stringify(makePreference(both, true, true, Date.now() - CONSENT_MAX_AGE))]) {
+  it("discards malformed, expired, legacy, and changed-provider records and falls back to the default", () => {
+    for (const raw of ["{", JSON.stringify({ analytics: false, recordings: false, savedAt: Date.now() }), JSON.stringify(makePreference(gaOnly, false, false)), JSON.stringify(makePreference(both, false, false, Date.now() - CONSENT_MAX_AGE))]) {
       const host = new FakeWindow();
       host.localStorage.setItem(CONSENT_STORAGE_KEY, raw);
-      const { instance, doc } = controller(both, host);
+      const { instance, doc, changes } = controller(both, host);
       instance.start();
-      expect(doc.scripts).toHaveLength(0);
+      expect(doc.scripts).toHaveLength(2);
       expect(host.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
-      expect(doc.cookieWrites.some(v => v.startsWith("_ga="))).toBe(true);
+      expect(changes.at(-1)).toMatchObject({ preference: null, defaulted: true });
       instance.dispose();
     }
   });
 
-  it("expires live consent and stops tags without waiting for another visit", () => {
+  it("expires a saved rejection and returns to the default without waiting for another visit", () => {
     const host = new FakeWindow();
-    store(host, makePreference(both, true, true, Date.now() - CONSENT_MAX_AGE + 1000));
-    const { instance, doc, changes } = controller(both, host);
+    store(host, makePreference(both, false, false, Date.now() - CONSENT_MAX_AGE + 1000));
+    const { instance, doc } = controller(both, host);
     instance.start();
-    expect(doc.scripts).toHaveLength(2);
-    vi.advanceTimersByTime(1000);
     expect(doc.scripts).toHaveLength(0);
+    vi.advanceTimersByTime(1000);
     expect(host.localStorage.getItem(CONSENT_STORAGE_KEY)).toBeNull();
-    expect(changes.at(-1)).toEqual({ preference: null, error: false });
-    expect(host.dataLayer?.some(args => args[0] === "consent" && args[1] === "update")).toBe(true);
     expect(host.location.reload).toHaveBeenCalledOnce();
     instance.dispose();
+    const reloaded = controller(both, host, new FakeDocument());
+    reloaded.instance.start();
+    expect(reloaded.doc.scripts).toHaveLength(2);
+    expect(reloaded.changes.at(-1)).toMatchObject({ preference: null, defaulted: true, error: false });
+    reloaded.instance.dispose();
   });
 
   it("responds to withdrawal from another tab and clears the withdrawn provider", () => {
@@ -445,7 +460,7 @@ describe("consent lifecycle", () => {
     reloaded.instance.dispose();
   });
 
-  it.each(["withdrawn", "invalid", "unavailable"])("clears a pending referral when consent is %s", reason => {
+  it.each(["withdrawn", "unavailable"])("clears a pending referral when consent is %s", reason => {
     const host = new FakeWindow();
     const doc = new FakeDocument();
     doc.referrer = "https://old-referrer.example/private";
@@ -455,7 +470,6 @@ describe("consent lifecycle", () => {
     first.instance.save(true, true);
     expect(host.sessionStorage.getItem(REFERRAL_STORAGE_KEY)).not.toBeNull();
     if (reason === "withdrawn") store(host, makePreference(both, false, true));
-    if (reason === "invalid") host.localStorage.setItem(CONSENT_STORAGE_KEY, "invalid");
     if (reason === "unavailable") host.localStorage.failRead = true;
     host.dispatchEvent(new Event("focus"));
     expect(host.sessionStorage.getItem(REFERRAL_STORAGE_KEY)).toBeNull();

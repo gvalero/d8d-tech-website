@@ -34,7 +34,7 @@ export const CONSENT_BLOCK_KEY = "d8d-measurement-blocked";
 export const REFERRAL_STORAGE_KEY = "d8d-accepted-referral-origin";
 export const CONSENT_MAX_AGE = 180 * 24 * 60 * 60 * 1000;
 // Increment whenever the provider purposes or visitor-facing disclosures materially change.
-export const CONSENT_VERSION = 2;
+export const CONSENT_VERSION = 3;
 
 export type MeasurementPreference = {
   analytics: boolean;
@@ -224,11 +224,13 @@ function loadMeasurement(host: Window, doc: Document, preference: MeasurementPre
   }
 }
 
-export type ConsentState = { preference: MeasurementPreference | null; error: boolean };
+export type ConsentState = { preference: MeasurementPreference | null; error: boolean; defaulted?: boolean };
 
-/** Owns the page lifecycle; provider scripts are never loaded before a valid saved opt-in. */
+/** Providers load by default; a saved rejection (or unreadable storage) keeps them off. */
 export class MeasurementConsentController {
   private current: MeasurementPreference | null = null;
+  // True while running on the default (no saved choice) rather than an explicit choice.
+  private defaulted = false;
   private active: Providers = { analytics: false, recordings: false };
   // Removing script elements or resetting active cannot unload code already run in this document.
   private providerCodeMayBeResident = false;
@@ -313,7 +315,14 @@ export class MeasurementConsentController {
       if (this.blockedUntilSave || this.host.sessionStorage.getItem(CONSENT_BLOCK_KEY)) unavailable = true;
       else raw = this.host.localStorage.getItem(CONSENT_STORAGE_KEY);
     } catch { unavailable = true; }
-    const next = unavailable ? null : parsePreference(raw, this.config);
+    let next = unavailable ? null : parsePreference(raw, this.config);
+    let defaulted = false;
+    if (!next && !unavailable) {
+      // No valid saved choice: discard any stale record, then fall back to the default of loading.
+      let removed = raw === null;
+      if (!removed) { try { this.host.localStorage.removeItem(CONSENT_STORAGE_KEY); removed = true; } catch { /* Handled below. */ } }
+      if (removed) { next = makePreference(this.config, true, true); defaulted = true; raw = null; }
+    }
     if (!next) {
       const hadResident = this.providerCodeMayBeResident;
       clearPendingReferral(this.host);
@@ -346,21 +355,24 @@ export class MeasurementConsentController {
       this.host.location.reload();
       return;
     }
-    if (this.current && JSON.stringify(this.current) !== JSON.stringify(next)) {
+    if (this.current && (this.current.analytics !== next.analytics || this.current.recordings !== next.recordings ||
+        (!this.defaulted && !defaulted && JSON.stringify(this.current) !== JSON.stringify(next)))) {
       // Existing loaded code cannot be reliably unloaded by removing a script element.
       stopMeasurement(this.host, this.doc, this.config, { analytics: !next.analytics, recordings: !next.recordings });
       this.host.location.reload();
       return;
     }
     this.current = next;
-    this.onChange({ preference: next, error: false });
+    this.defaulted = defaulted;
+    this.onChange({ preference: defaulted ? null : next, error: false, defaulted });
     if (!next.analytics || !next.recordings) {
       stopMeasurement(this.host, this.doc, this.config, { analytics: !next.analytics, recordings: !next.recordings });
     }
     if (next.analytics || next.recordings) this.providerCodeMayBeResident = true;
     loadMeasurement(this.host, this.doc, next, this.config);
     this.active = { analytics: next.analytics, recordings: next.recordings };
-    this.schedule(next);
+    if (defaulted) { if (this.timer !== undefined) this.host.clearTimeout(this.timer); }
+    else this.schedule(next);
   };
 
   save(analytics: boolean, recordings: boolean) {
@@ -387,7 +399,15 @@ export class MeasurementConsentController {
       }
       this.host.sessionStorage.removeItem(CONSENT_BLOCK_KEY);
       this.blockedUntilSave = false;
-      if (hadResident) {
+      const sameProviders = this.current !== null &&
+        preference.analytics === this.active.analytics && preference.recordings === this.active.recordings;
+      if (hadResident && sameProviders) {
+        // Confirming what is already running (e.g. accepting the default) needs no reload.
+        this.current = preference;
+        this.defaulted = false;
+        this.onChange({ preference, error: false, defaulted: false });
+        this.schedule(preference);
+      } else if (hadResident) {
         // Running vendor code cannot be reliably unloaded in the current document.
         this.host.location.reload();
       } else {

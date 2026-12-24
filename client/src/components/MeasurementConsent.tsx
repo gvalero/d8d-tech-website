@@ -43,8 +43,8 @@ function ConsentControls({ measurement }: { measurement: MeasurementConfig }) {
   useEffect(() => {
     pageListener = state => {
       setSaved(state.preference);
-      setAnalytics(state.preference?.analytics ?? false);
-      setRecordings(state.preference?.recordings ?? false);
+      setAnalytics(state.defaulted || (state.preference?.analytics ?? false));
+      setRecordings(state.defaulted || (state.preference?.recordings ?? false));
       setError(state.error);
     };
     if (!pageController) {
@@ -94,22 +94,21 @@ export function ConsentPanel({ measurement, analytics, recordings, error, onAnal
 }) {
   const descriptions = [
     measurement.gaId && "Google Analytics to understand visits",
-    measurement.clarityId && "Microsoft Clarity for interaction recordings",
+    measurement.clarityId && "Microsoft Clarity to see how the site is used",
   ].filter(Boolean).join(" and ");
 
   return (
     <aside className="measurement-consent" aria-label="Privacy choices">
       <h2>Privacy choices</h2>
-      <p>Optional measurement uses {descriptions}. Each provider loads only if you choose it. Read our <a href="/privacy.html">privacy notice</a> for details.</p>
-      {measurement.clarityId && <p>Microsoft may also use Clarity data to create advertising profiles, as described in its <a href="https://privacy.microsoft.com/en-us/privacystatement">privacy statement</a>.</p>}
+      <p>We use {descriptions}. They are on unless you reject them; rejecting stops them and clears their cookies. See our <a href="/privacy.html">privacy notice</a>.</p>
+      {measurement.clarityId && <p>Microsoft may also use Clarity data for advertising, as described in its <a href="https://privacy.microsoft.com/en-us/privacystatement">privacy statement</a>.</p>}
       {measurement.gaId && <label><input type="checkbox" checked={analytics} onChange={(event) => onAnalyticsChange(event.target.checked)} /> Google Analytics</label>}
-      {measurement.clarityId && <label><input type="checkbox" checked={recordings} onChange={(event) => onRecordingsChange(event.target.checked)} /> Clarity recordings and Microsoft data use</label>}
-      <p>If you decline or withdraw, we attempt to remove accessible measurement cookies. Some cookies or provider data may need to be removed through your browser or the provider.</p>
-      {error && <p role="alert">Your preference could not be reliably saved or read. We have asked optional measurement to stop, but an already-loaded provider may continue. Close other tabs and check your browser storage or clear site data before trying again.</p>}
+      {measurement.clarityId && <label><input type="checkbox" checked={recordings} onChange={(event) => onRecordingsChange(event.target.checked)} /> Microsoft Clarity</label>}
+      {error && <p role="alert">Your preference could not be reliably saved or read, so optional measurement is off. Close other tabs and check your browser storage or clear site data before trying again.</p>}
       <div className="measurement-consent__actions">
         <button type="button" onClick={onReject}>Reject all</button>
         <button type="button" onClick={onSave}>Save choices</button>
-        <button type="button" onClick={onAccept}>Accept all</button>
+        <button type="button" onClick={onAccept}>OK</button>
       </div>
     </aside>
   );

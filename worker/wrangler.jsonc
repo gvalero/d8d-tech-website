@@ -1,0 +1,33 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "d8d-trade-updates",
+  "main": "trade-updates.mjs",
+  "compatibility_date": "2026-12-23",
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [{ "pattern": "api.d8dtech.com", "custom_domain": true }],
+  "vars": {
+    "SIGNUP_ENABLED": "true",
+    "CONFIRMATION_MODE": "manual",
+    "SITE_ORIGIN": "https://d8dtech.com",
+    "EMAIL_FROM": "",
+    "NOTICE_VERSION": "2026-12-24",
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "d8d-trade-updates",
+      "database_id": "c81d3651-2e57-440c-8f50-abd47aa5220b",
+      "migrations_dir": "migrations",
+    },
+  ],
+  "ratelimits": [
+    {
+      "name": "SIGNUP_LIMIT",
+      "namespace_id": "1001",
+      "simple": { "limit": 5, "period": 60 },
+    },
+  ],
+  "triggers": { "crons": ["17 3 * * *"] },
+  "observability": { "enabled": false },
+}

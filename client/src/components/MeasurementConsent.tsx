@@ -73,6 +73,7 @@ function ConsentControls({ measurement }: { measurement: MeasurementConfig }) {
     analytics={analytics}
     recordings={recordings}
     error={error}
+    initiallyExpanded={editing}
     onAnalyticsChange={setAnalytics}
     onRecordingsChange={setRecordings}
     onReject={() => { controller.current?.save(false, false); setEditing(false); }}
@@ -81,11 +82,12 @@ function ConsentControls({ measurement }: { measurement: MeasurementConfig }) {
   />;
 }
 
-export function ConsentPanel({ measurement, analytics, recordings, error, onAnalyticsChange, onRecordingsChange, onReject, onSave, onAccept }: {
+export function ConsentPanel({ measurement, analytics, recordings, error, initiallyExpanded = false, onAnalyticsChange, onRecordingsChange, onReject, onSave, onAccept }: {
   measurement: MeasurementConfig;
   analytics: boolean;
   recordings: boolean;
   error: boolean;
+  initiallyExpanded?: boolean;
   onAnalyticsChange: (value: boolean) => void;
   onRecordingsChange: (value: boolean) => void;
   onReject: () => void;
@@ -96,18 +98,22 @@ export function ConsentPanel({ measurement, analytics, recordings, error, onAnal
     measurement.gaId && "Google Analytics to understand visits",
     measurement.clarityId && "Microsoft Clarity to see how the site is used",
   ].filter(Boolean).join(" and ");
+  // A compact first view keeps the page's calls to action visible, especially on phones.
+  const [expanded, setExpanded] = useState(initiallyExpanded || error);
 
   return (
-    <aside className="measurement-consent" aria-label="Privacy choices">
-      <h2>Privacy choices</h2>
+    <aside className={`measurement-consent${expanded ? "" : " measurement-consent--compact"}`} aria-label="Privacy choices">
+      {expanded && <h2>Privacy choices</h2>}
       <p>We use {descriptions}. They are on unless you reject them; rejecting stops them and clears their cookies. See our <a href="/privacy.html">privacy notice</a>.</p>
-      {measurement.clarityId && <p>Microsoft may also use Clarity data for advertising, as described in its <a href="https://privacy.microsoft.com/en-us/privacystatement">privacy statement</a>.</p>}
-      {measurement.gaId && <label><input type="checkbox" checked={analytics} onChange={(event) => onAnalyticsChange(event.target.checked)} /> Google Analytics</label>}
-      {measurement.clarityId && <label><input type="checkbox" checked={recordings} onChange={(event) => onRecordingsChange(event.target.checked)} /> Microsoft Clarity</label>}
+      {expanded && measurement.clarityId && <p>Microsoft may also use Clarity data for advertising, as described in its <a href="https://privacy.microsoft.com/en-us/privacystatement">privacy statement</a>.</p>}
+      {expanded && measurement.gaId && <label><input type="checkbox" checked={analytics} onChange={(event) => onAnalyticsChange(event.target.checked)} /> Google Analytics</label>}
+      {expanded && measurement.clarityId && <label><input type="checkbox" checked={recordings} onChange={(event) => onRecordingsChange(event.target.checked)} /> Microsoft Clarity</label>}
       {error && <p role="alert">Your preference could not be reliably saved or read, so optional measurement is off. Close other tabs and check your browser storage or clear site data before trying again.</p>}
       <div className="measurement-consent__actions">
         <button type="button" onClick={onReject}>Reject all</button>
-        <button type="button" onClick={onSave}>Save choices</button>
+        {expanded
+          ? <button type="button" onClick={onSave}>Save choices</button>
+          : <button type="button" aria-expanded="false" onClick={() => setExpanded(true)}>Choices</button>}
         <button type="button" onClick={onAccept}>OK</button>
       </div>
     </aside>

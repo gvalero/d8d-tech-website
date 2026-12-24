@@ -7,7 +7,7 @@
 - An original **Dawn Loop** identity direction: D–8–D forms representing a quiet “next chapter” / renewal idea.
 - Editable SVG source, full-colour / light / dark / one-colour variants, transparent PNGs and a favicon set.
 - A responsive React + Vite pre-launch marketing page with used-phone resale, wholesale and retail positioning. Visitors can email the published `info@d8dtech.com` address; WhatsApp contact is not yet available.
-- No commerce or contact form. Optional analytics remain disabled until their IDs, controller identity, privacy contact and explicit consent handling are ready; see `SEO-AND-MEASUREMENT.md`.
+- No commerce or contact form. GA4 and Clarity load by default and stop when a visitor rejects them; see `SEO-AND-MEASUREMENT.md`.
 - Brand guidance, a visual reference board and a record of asset provenance.
 
 The visual direction is deliberately restrained: Apple-adjacent in its clarity, spacing and material simplicity, with only a subtle Day Eight / new-beginning resonance rather than overt religious symbolism.

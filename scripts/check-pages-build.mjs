@@ -66,6 +66,7 @@ if (env.VITE_MEASUREMENT_ENABLED === "true") {
   assert.ok(privacy.includes(escapeHtml(env.VITE_PRIVACY_EMAIL)), "Privacy notice must contain the configured contact");
   assert.match(html, /href="\/privacy\.html"/, "Privacy notice must remain accessible from the homepage");
   assert.match(privacy, /separate choice/);
+  assert.match(privacy, /rejecting stops the tool and clears its cookies/);
   if (env.VITE_GA_ID) {
     assert.match(privacy, /Google Analytics 4/);
     assert.match(privacy, /referring website's origin/);

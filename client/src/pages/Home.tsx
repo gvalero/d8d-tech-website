@@ -11,6 +11,7 @@ import { type ReactNode, useEffect, useRef } from "react";
 import BrandMark from "@/components/BrandMark";
 import MeasurementConsent, { measurementConfigured } from "@/components/MeasurementConsent";
 import TradeSignup, { signupEndpoint } from "@/components/TradeSignup";
+import { trackEvent } from "@/lib/measurement";
 
 const orderStatus = "We welcome trade enquiries, but are not currently accepting orders, payments or devices.";
 
@@ -78,6 +79,36 @@ export default function Home() {
     return () => {
       observer.disconnect();
       document.documentElement.classList.remove("motion-ready");
+    };
+  }, []);
+
+  useEffect(() => {
+    const placement = (element: Element) =>
+      element.closest("header") ? "header" : element.closest("footer") ? "footer" : element.closest("section[id]")?.id ?? "page";
+    const onClick = (event: MouseEvent) => {
+      const link = (event.target as Element | null)?.closest?.("a");
+      const href = link?.getAttribute("href") ?? "";
+      if (!link) return;
+      if (href.startsWith("https://wa.me/")) trackEvent("whatsapp_click", { placement: placement(link) });
+      else if (href.startsWith("mailto:")) trackEvent("email_click", { placement: placement(link) });
+      else if (href === "#trade-updates") trackEvent("trade_signup_click", { placement: placement(link) });
+    };
+    document.addEventListener("click", onClick);
+
+    let observer: IntersectionObserver | undefined;
+    if ("IntersectionObserver" in window) {
+      observer = new IntersectionObserver((entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          trackEvent("section_view", { section: (entry.target as HTMLElement).id });
+          observer?.unobserve(entry.target);
+        });
+      }, { threshold: 0.4 });
+      document.querySelectorAll("#approach, #audience, #contact, #trade-faq").forEach((section) => observer?.observe(section));
+    }
+    return () => {
+      document.removeEventListener("click", onClick);
+      observer?.disconnect();
     };
   }, []);
 

@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
+import { trackEvent } from "@/lib/measurement";
 
 export const signupEndpoint = import.meta.env.VITE_TRADE_SIGNUP_URL as
   | string
@@ -9,6 +10,7 @@ export default function TradeSignup() {
   const [error, setError] = useState("");
   const [invalidEmail, setInvalidEmail] = useState(false);
   const [ready, setReady] = useState(false);
+  const started = useRef(false);
   useEffect(() => setReady(true), []);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -18,6 +20,7 @@ export default function TradeSignup() {
     const email = String(form.get("email") ?? "").trim();
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254) {
       setInvalidEmail(true);
+      trackEvent("trade_signup_error", { reason: "invalid_email" });
       setError("Enter a valid email address, for example name@business.ie.");
       return;
     }
@@ -33,7 +36,9 @@ export default function TradeSignup() {
       });
       if (!result.ok) throw new Error("Signup unavailable");
       setState("sent");
+      trackEvent("trade_signup_request");
     } catch {
+      trackEvent("trade_signup_error", { reason: "request_failed" });
       setError(
         "We couldn’t process your signup. Try again in a moment or contact us by email."
       );
@@ -67,6 +72,7 @@ export default function TradeSignup() {
               required
               maxLength={254}
               aria-invalid={invalidEmail}
+              onFocus={() => { if (!started.current) { started.current = true; trackEvent("trade_signup_start"); } }}
               aria-describedby={`trade-email-hint${error ? " trade-signup-error" : ""}`}
             />
             <div hidden>

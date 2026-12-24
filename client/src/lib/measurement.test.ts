@@ -10,6 +10,7 @@ import {
   REFERRAL_STORAGE_KEY,
   MeasurementConsentController,
   cookieDeletionStrings,
+  trackEvent,
   getMeasurementConfig,
   makePreference,
   parsePreference,
@@ -593,5 +594,26 @@ describe("consent lifecycle", () => {
     expect(two.changes.at(-1)?.error).toBe(true);
     one.instance.dispose();
     two.instance.dispose();
+  });
+});
+
+describe("trackEvent", () => {
+  it("sends events only to loaded providers and nothing after rejection", () => {
+    const host = new FakeWindow();
+    store(host, makePreference(both, true, false));
+    const { instance, doc } = controller(both, host);
+    instance.start();
+    trackEvent("whatsapp_click", { placement: "top" }, host as unknown as Window, doc as unknown as Document);
+    expect(host.dataLayer?.some(args => args[0] === "event" && args[1] === "whatsapp_click")).toBe(true);
+    expect(host.clarity).toBeUndefined();
+    instance.dispose();
+
+    const rejected = new FakeWindow();
+    store(rejected, makePreference(both, false, false));
+    const off = controller(both, rejected);
+    off.instance.start();
+    trackEvent("whatsapp_click", {}, rejected as unknown as Window, off.doc as unknown as Document);
+    expect(rejected.dataLayer ?? []).toHaveLength(0);
+    off.instance.dispose();
   });
 });

@@ -63,7 +63,7 @@ assert.match(aiSummary, /not currently accepting orders, payments or devices/i);
 assert.match(aiSummary, /https:\/\/d8dtech\.com\//);
 const privacyPage = new URL("../dist/public/privacy.html", import.meta.url);
 const signup = Boolean(env.VITE_TRADE_SIGNUP_URL);
-assert.equal((html.match(/href="#trade-updates"/g) ?? []).length, signup ? 2 : 0, "Signup CTAs must appear only when signup is configured");
+assert.equal((html.match(/href="#trade-updates"/g) ?? []).length, signup ? 1 : 0, "The hero signup CTA must appear only when signup is configured; the contact section shows the form itself");
 if (signup) {
   assert.ok(existsSync(privacyPage), "Trade signup requires a privacy notice");
   assert.match(readFileSync(privacyPage, "utf8"), /<h2 id="trade-updates">Trade updates<\/h2>/);

@@ -52,10 +52,8 @@ assert.ok(Buffer.byteLength(html) < 70_000, "The HTML document should stay below
 
 const robots = readFileSync(new URL("../dist/public/robots.txt", import.meta.url), "utf8");
 assert.match(robots, /Sitemap: https:\/\/d8dtech\.com\/sitemap\.xml/);
-assert.match(robots, /User-agent: \*\s+Content-Signal: search=yes, ai-input=yes, ai-train=no\s+Allow: \//, "The public site must be crawlable, with search and AI answers allowed but not training");
-assert.match(robots, /User-agent: GPTBot\s+Disallow: \//);
-assert.match(robots, /User-agent: ClaudeBot\s+Disallow: \//);
-assert.match(robots, /User-agent: Google-Extended\s+Disallow: \//);
+assert.match(robots, /User-agent: \*\s+Content-Signal: search=yes, ai-input=yes, ai-train=yes\s+Allow: \//, "The public site must be crawlable for search, AI answers and AI training");
+assert.doesNotMatch(robots, /Disallow: \//, "No crawler should be blocked from the public site");
 const sitemap = readFileSync(new URL("../dist/public/sitemap.xml", import.meta.url), "utf8");
 assert.match(sitemap, /<loc>https:\/\/d8dtech\.com\/<\/loc>/);
 const aiSummary = readFileSync(new URL("../dist/public/llms.txt", import.meta.url), "utf8");

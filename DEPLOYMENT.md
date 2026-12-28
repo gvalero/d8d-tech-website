@@ -25,7 +25,7 @@ This repository publishes the D8D Tech pre-launch website through **GitHub Pages
 ## Configuration boundaries
 
 - The Pages build uses `/` as its Vite base because the custom domain serves from its root. Do not switch to the repository path: it causes JavaScript and CSS requests to return 404.
-- The owner approved indexing the factual pre-launch homepage; `robots.txt`, sitemap and canonical must stay aligned with `d8dtech.com`. See `SEO-AND-MEASUREMENT.md` for the training-bot distinction and gated measurement.
+- The owner approved indexing the factual pre-launch homepage; `robots.txt`, sitemap and canonical must stay aligned with `d8dtech.com`. See `SEO-AND-MEASUREMENT.md` for the AI crawler policy and gated measurement.
 - Add a `CNAME` file only when a production custom domain and DNS ownership are confirmed.
 - Secrets are not required for the current static site. Add external integrations only through GitHub Secrets or environment secrets—never in source files.
 
@@ -33,10 +33,10 @@ This repository publishes the D8D Tech pre-launch website through **GitHub Pages
 
 Since 24 Dec 2026 `d8dtech.com` and `www` are **proxied** through Cloudflare (orange cloud) so AI Crawl Control shows which AI crawlers fetch the site. Zone settings that must stay this way:
 
-- **Security → Settings → AI Crawler and Agent access policies:** Search = Allow, Agents = Allow, Training = Block, **Bot Preference Sync off**. Cloudflare's defaults block AI search bots (OAI-SearchBot, PerplexityBot, Claude-SearchBot, ChatGPT-User) and replace our `robots.txt`; that defeats AI discoverability.
-- **Security → Security rules → custom rule `Allow verified search engine crawlers`** (first in order): `(cf.verified_bot_category eq "Search Engine Crawler")` → Skip all managed rules and all Super Bot Fight Mode rules, logging on. Added 28 Dec 2026 because the managed *Block AI training crawlers* rule was returning 403 to verified Googlebot and Bingbot even with Search = Allow. Spoofed user agents aren't verified, so they still get filtered. Check under Security → Events (action Skip) or with a Search Console live test.
+- **Security → Settings → AI Crawler and Agent access policies:** Search = Allow, Agents = Allow, Training = Allow (owner decision, 28 Dec 2026), **Bot Preference Sync off**. Cloudflare's defaults block AI search bots (OAI-SearchBot, PerplexityBot, Claude-SearchBot, ChatGPT-User) and replace our `robots.txt`; that defeats AI discoverability.
+- **Security → Security rules → custom rule `Allow verified search engine crawlers`** (first in order): `(cf.verified_bot_category eq "Search Engine Crawler")` → Skip all managed rules and all Super Bot Fight Mode rules, logging on. Added 28 Dec 2026 because the managed *Block AI training crawlers* rule (active while Training = Block) was returning 403 to verified Googlebot and Bingbot even with Search = Allow. Spoofed user agents aren't verified, so they still get filtered. Check under Security → Events (action Skip) or with a Search Console live test.
 - **Email Address Obfuscation off**, so crawlers without JavaScript see `info@d8dtech.com` rather than `[email protected]`.
-- Quick check: `curl -A "OAI-SearchBot/1.0" https://d8dtech.com/` returns 200, the `GPTBot` user agent returns 403, and `/robots.txt` starts with our own rules.
+- Quick check: `curl -A "OAI-SearchBot/1.0" https://d8dtech.com/` returns 200, the `GPTBot` user agent also returns 200, and `/robots.txt` starts with our own rules.
 
 To roll back, switch the apex A records and `www` CNAME to DNS-only.
 

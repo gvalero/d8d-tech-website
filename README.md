@@ -41,7 +41,7 @@ pnpm preview   # Preview the built output
 | `client/src/components/BrandMark.tsx` | Inline original wordmark/compact-mark component used in the page. |
 | `client/src/index.css` | Responsive layout and reusable design tokens. |
 | `client/index.html` | Canonical and pre-launch search/social metadata. |
-| `client/public/robots.txt` | Crawl policy: discovery allowed, named training crawlers blocked. |
+| `client/public/robots.txt` | Crawl policy: all crawlers allowed, including AI search and training. |
 | `SEO-AND-MEASUREMENT.md` | Search Console/Bing setup and consent-gated analytics activation. |
 | `brand/source/` | Editable primary and compact SVG vector sources. |
 | `brand/exports/` | Practical logo SVG, transparent PNG and favicon exports. |
